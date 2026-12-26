@@ -9604,11 +9604,17 @@ const S5 = await page.evaluate(async () => {
   for (const g of ["framework", "design"]) LS.setGroup(g, true);
   LS.set("invest", "samples", { on: true });
   const t0 = performance.now();
-  while (performance.now() - t0 < 150000) {
-    if ((!SBMM.drainage || SBMM.drainage.hasResult()) && (!SBMM.whereWater || SBMM.whereWater.hasResult())) break;
+  /* everything the group switch started has landed: the maps, then the design
+     storm and the accumulation that run ON them, and no job left for 2.5 s
+     (each of these redraws its own section when it arrives) */
+  let quiet = 0;
+  while (performance.now() - t0 < 240000 && quiet < 5) {
+    const has = (m, g, l) => !m || !LS.isOn(g, l) || m.hasResult();
+    const done = has(SBMM.drainage, "framework", "drain_outlet") && (!SBMM.whereWater || SBMM.whereWater.hasResult())
+      && has(SBMM.runoff, "framework", "runoff_depth") && !SBMM.compute.activeCount();
+    quiet = done ? quiet + 1 : 0;
     await sleep(500);
   }
-  await sleep(2500);
   const dig = () => { const d = V.overlaySections(), o = {}; for (const k in d) o[k] = [d[k].objs, d[k].verts, d[k].sum, d[k].labels, d[k].pts].join("/"); return o; };
   const diff = (a, b) => { const bad = []; for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) if (a[k] !== b[k]) bad.push(k + ": " + a[k] + " -> " + b[k]); return bad; };
   const drawn = () => Object.keys(V.stats().layersDrawn || {});
