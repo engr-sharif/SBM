@@ -142,6 +142,15 @@ def payload(name, obj):
 
 
 # ---------------------------------------------------------------- the metals --
+def lab_qc(d, depths):
+    """Is this row the laboratory's own check on a sample, and not a sample? The lab numbers a matrix spike and a lab
+    duplicate as the sample they are made from with an S or a D after it (YEFH3, YEFH3S, YEFH3D), and the source table
+    carried 22 of them, in 11 intervals of 10 borings, as rows of their own. A spike has metal ADDED to it."""
+    c = d.get("clp") or ""
+    return len(c) == 6 and c[-1] in "SD" and any(
+        o is not d and o["start"] == d["start"] and o["end"] == d["end"] and len(o.get("clp") or "") == 5 for o in depths)
+
+
 def boring_metals():
     """2025 soil borings: Hg and As by sampled interval, keyed to OUR hole ids."""
     out = {}
@@ -151,6 +160,8 @@ def boring_metals():
         for d in h["depths"]:
             m = {SYM[k]: v for k, v in d["metals"].items() if v is not None and k in SYM}
             if not m:
+                continue
+            if lab_qc(d, h["depths"]):
                 continue
             iv.append({"top": d["start"], "base": d["end"], "clp": d.get("clp"), "m": m})
         if iv:
