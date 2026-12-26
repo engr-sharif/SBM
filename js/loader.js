@@ -121,7 +121,7 @@
     ["datajs/d_sheets_full.js",11970,""],
     ["datajs/d_datasets.js",158936,""],
     ["datajs/d_borings_logs.js",306668,""],
-    ["datajs/d_lab_metals.js",122263,""],
+    ["datajs/d_lab_metals.js",120958,""],
     ["datajs/d_site_areas.js",3529,""],
     ["datajs/d_cap_design.js",221815,""],
     ["datajs/d_cap_design_r7.js",230513,""],
